@@ -1,14 +1,14 @@
 /**
  * State the one fact an agent needs in order to stop inventing a budget.
  *
- * Measured: agents ended turns with "[quote removed]"
-, "Given ~4k context left, I must stop and report", and "this is
+ * Measured: agents ended turns with "I'm on very little context budget left in
+ * this session", "Given ~4k context left, I must stop and report", and "this is
  * getting long, so I'll hand it back". Nothing in the harness had said any such
  * thing. One of those agents, asked where the number came from, answered plainly:
- * "[quote removed]"
-
-
-
+ * "Nobody told me. pi didn't inject it — no tool, system message, or notice ever
+ * stated a context limit. That sentence was me estimating my own remaining
+ * context from conversation length, and then writing the guess into my replies as
+ * if it were an external fact."
  *
  * So the defect was not a missing number but invented authority: with nothing in
  * the context saying what is true, a felt sense of "long" gets written up as an
@@ -21,6 +21,12 @@
  * places a session can be created — the host factory and an inline extension for
  * each spawned session — because spawned sessions deliberately do not load
  * pinest itself (the same split `image-budget.ts` uses).
+ *
+ * That the returned prompt is the one the model receives is not an assumption:
+ * pi's AgentSession.prompt awaits `emitBeforeAgentStart(...)` and then assigns
+ * `result.systemPrompt` to `agent.state.systemPrompt` (and to
+ * `_systemPromptOverride`) whenever the result defines it. The tests call the
+ * real runner's `emitBeforeAgentStart` for exactly that reason.
  *
  * It is prevention, not enforcement, and honestly so: it removes the ignorance
  * that permits the confabulation. What it does NOT do is detect the sentence in
@@ -45,7 +51,7 @@ shorten, defer, or hand work back because of one.
   it is a mistake, not caution.
 - A long conversation, a compaction in the history, or a tool result you could
   not read are normal states of a long task, not reasons to stop.
-- If the work is unfinished, continue it in this session.`;
+- If the work is unfinished and you are not blocked, continue it in this session.`;
 
 /**
  * Append the statement to a turn's system prompt, once.
