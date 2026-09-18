@@ -182,7 +182,7 @@ function sleep(ms: number): Promise<void> {
 
 /** Which candidate pairs actually succeeded, by type.
  *
- * "ICE connected"[quote removed]"this traversal works from another
+ * "ICE connected" is not the same as "this traversal works from another
  * network": two peers on one machine can connect over a host candidate that no
  * phone could ever use. Naming the pair types is what separates the two, so the
  * on-machine result is quantified instead of assumed. */
@@ -397,6 +397,7 @@ async function main(): Promise<void> {
   actions.close();
   pc.close();
   clearTimeout(watchdog);
+  process.exit(0);
 }
 
 try {
