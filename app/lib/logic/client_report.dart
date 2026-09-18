@@ -10,12 +10,9 @@
 /// so this rides the same document. Nothing here is chat data: connection state,
 /// the words of the last failure, the browser's name, the bundle it is running,
 /// and the pair of network addresses its own peer connection chose. That last
-/// one is the measurement that separates "[quote removed]" from
-/// "[quote removed]".
+/// one is the measurement that separates "the browser never connected" from
+/// "the browser connected over a local shortcut".
 library;
-
-/// One contract for the field names, mirrored by `server/src/client-report.ts`.
-const String kClientReportField = 'client';
 
 /// The machine's request for this tab to reload, so a stale client is not
 /// something only a human can fix.
@@ -62,7 +59,7 @@ Map<String, dynamic> clientReportPayload({
 ///
 /// A user agent is the only thing that names a browser, and the name matters
 /// here: measured against Chromium and against a Firefox-based browser, the
-/// same code behaves differently, and "[quote removed]" is the wrong
+/// same code behaves differently, and "the app is broken" is the wrong
 /// conclusion when it is one browser's WebRTC policy.
 String browserName(String userAgent) {
   if (userAgent.contains('Zen/')) return 'Zen';

@@ -4,7 +4,7 @@
 /// are all silent if unmanaged: answering something that is not a description,
 /// answering the same offer twice (two peers fighting over one exchange), and
 /// reporting a failed punch as if nothing had happened. Keeping it in one place
-/// means the service only asks "[quote removed]", and can say why
+/// means the service only asks "connect directly if you can", and can say why
 /// it could not.
 library;
 
@@ -24,7 +24,7 @@ class DirectLink {
   DirectLink({
     required ConnectDirect connect,
     required List<String> iceServers,
-    required Future<void> Function(String sdp, int writtenAt, int offerTs, String? laneId) publishAnswer,
+    required Future<void> Function(String sdp, int writtenAt, int offerTs, String laneId) publishAnswer,
     required Future<void> Function(ControlChannel channel) open,
     required void Function() onChanged,
     bool Function()? available,
@@ -41,7 +41,7 @@ class DirectLink {
 
   final ConnectDirect _connect;
   final List<String> _iceServers;
-  final Future<void> Function(String sdp, int writtenAt, int offerTs, String? laneId) _publishAnswer;
+  final Future<void> Function(String sdp, int writtenAt, int offerTs, String laneId) _publishAnswer;
   final Future<void> Function(ControlChannel channel) _open;
   final void Function() _onChanged;
   final bool Function() _available;
@@ -57,7 +57,7 @@ class DirectLink {
 
   /// The path this link is using, as the channel itself reports it. A direct
   /// channel can name its ICE state, its open labels and the candidate pair it
-  /// settled on; the browser's own answer to "[quote removed]" lives
+  /// settled on; the browser's own answer to "why did the punch fail" lives
   /// here, and it is invisible from the machine.
   String? get iceState => (_current as PathReporting?)?.iceState;
 
@@ -118,16 +118,14 @@ class DirectLink {
     }
     // Discovery updates every few seconds while an exchange can take tens of
     // seconds to settle, so without this the app starts a second, competing
-    // exchange with the same machine. False means "[quote removed]": the
+    // exchange with the same machine. False means "not direct right now": the
     // caller keeps the tunnel it already has, and a later attempt can still
     // succeed.
     if (_attemptInFlight) {
       return false;
     }
-    // The lane this client owns, so an offer addressed to it is preferred and
-    // the answer goes back under the same key. Null means the machine has not
-    // published one (an older machine, or it has not read this client's report
-    // yet) and the flat single-client fields are used instead.
+    // The lane this client owns, so an offer addressed to it is answered and
+    // the answer goes back under the same key.
     final laneId = _clientId();
     final offer = offerToAnswer(
       discovery,
@@ -157,7 +155,7 @@ class DirectLink {
       _onChanged();
       return true;
     } catch (e) {
-      // "[quote removed]" is information the user needs;
+      // "The machine is not reachable directly" is information the user needs;
       // hiding it would make an unexplained tunnel look like the only option.
       _active = false;
       _current = null;
