@@ -76,7 +76,7 @@ void main() {
   test('a machine that cannot publish itself says so, in its own words', () {
     // Measured live: an exhausted Firebase quota refused every presence write,
     // so the app showed "offline" for hours while the machine was running
-    // perfectly. "[quote removed]" and "[quote removed]" send the reader to
+    // perfectly. "Cannot be found" and "is not running" send the reader to
     // different places.
     final presence = describeMachinePresence(
       connected: false,
@@ -152,7 +152,7 @@ void main() {
     );
     expect(presence.detail, contains('could not write its own report'));
     expect(presence.detail, contains('PERMISSION_DENIED'));
-    // The machine is publishing and healthy here; saying it "[quote removed]"
+    // The machine is publishing and healthy here; saying it "cannot be found"
     // sends the user to debug the wrong end of a one-sided failure.
     expect(presence.headline, isNot('Machine cannot be found'));
     expect(presence.headline, 'This app cannot be seen');
@@ -201,6 +201,21 @@ void main() {
     expect(presence.headline, isNot('Supervisor offline'));
     expect(presence.detail, contains('RESOURCE_EXHAUSTED'));
     expect(presence.detail, contains('not evidence that it is down'));
+  });
+
+  test('a lookup that WORKED and found nothing is not a Firebase failure', () {
+    // The app said "This app cannot reach Firebase" when the read had SUCCEEDED
+    // and simply returned nothing. That names the wrong end and sends the reader
+    // to debug a service that was working perfectly.
+    final presence = describeMachinePresence(
+      connected: false,
+      machinePublishing: false,
+      machineSeenAt: 0,
+      reason: 'the machine has not published anywhere this app can see',
+    );
+    expect(presence.headline, isNot('This app cannot reach Firebase'));
+    expect(presence.headline, 'Supervisor offline');
+    expect(presence.detail, contains('has not published'));
   });
 
   test('a self-failure outranks a machine-side refusal: nothing it knows is usable', () {
