@@ -40,6 +40,9 @@ MachinePresence describeMachinePresence({
   String? machinePresenceError,
   String? machineSignalingError,
   String? clientReportError,
+  /// Why THIS app could not read the discovery document. Distinct from a
+  /// machine-side refusal: here the app is the broken end, and it can say so.
+  String? discoveryError,
   DateTime? now,
 }) {
   if (connected) {
@@ -55,11 +58,11 @@ MachinePresence describeMachinePresence({
   // makes the app look offline while the machine runs perfectly.
   // A third failure, and the only one that belongs to NEITHER end until this app
   // speaks: its own report was refused. The machine cannot see a report that
-  // was never written, so it has no way to say "[quote removed]" —
+  // was never written, so it has no way to say "I have not heard from you" —
   // it just sees a machine that is publishing and a client that never answers.
   // Measured live: the discovery maps had reached the eight entries the
   // deployed rules allow, every client write came back `PERMISSION_DENIED`, and
-  // the app said only "[quote removed]".
+  // the app said only "Machine online, not reachable".
   final refusals = <String>[
     if (clientReportError != null && clientReportError.isNotEmpty)
       'This app could not write its own report: $clientReportError',
@@ -70,22 +73,36 @@ MachinePresence describeMachinePresence({
   ];
   final refusal = refusals.isEmpty ? null : refusals.join('\n');
   // The headline must name WHICH end is broken, because the three refusals
-  // have different owners and different fixes. "[quote removed]" is
+  // have different owners and different fixes. "Machine cannot be found" is
   // only true when the machine is the one that could not speak; when this app's
   // own write was refused the machine is fine and cannot even know.
   final appRefused = clientReportError != null && clientReportError.isNotEmpty;
-  final headline = appRefused
-      ? 'This app cannot be seen'
-      : refusal != null
-          ? 'Machine cannot be found'
-          : machinePublishing
-              ? 'Machine online, not reachable'
-              : 'Supervisor offline';
+  // This app's own read failed. Nothing it knows about the machine is worth
+  // anything, so it must not be reported as news about the machine: the
+  // headline names the end that is actually broken.
+  final selfRefused = discoveryError != null && discoveryError.trim().isNotEmpty;
+  final headline = selfRefused
+      ? 'This app cannot reach Firebase'
+      : appRefused
+          ? 'This app cannot be seen'
+          : refusal != null
+              ? 'Machine cannot be found'
+              : machinePublishing
+                  ? 'Machine online, not reachable'
+                  : 'Supervisor offline';
+  if (selfRefused) {
+    return MachinePresence(
+      headline: headline,
+      detail: 'This app could not read the machine list, so everything it would '
+          'say about the machine is unknown — not evidence that it is down.\n'
+          'Google said: $discoveryError',
+    );
+  }
   if (refusal != null) {
     return MachinePresence(
       headline: headline,
       // Stated once, in its own words: the two halves below would otherwise
-      // repeat "[quote removed]" around a list that may not
+      // repeat "The machine cannot publish itself:" around a list that may not
       // even contain that failure.
       detail: '$refusal\n$reason',
     );
