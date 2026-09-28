@@ -59,7 +59,7 @@ export const REFRESH_TICK_MS = 5_000;
  * writes are rule-checked: a machine holding more lanes than the rules allow
  * fills the map with offers the app can no longer write its answer beside, and
  * every client write starts failing with a bare 403. The app then reports
- * "[quote removed]" with no reason on either side.
+ * "machine online, not reachable" with no reason on either side.
  * `app/test/firestore_rules_source_test.dart` reads this constant out of this
  * file and fails if the two ever cross, because nothing at runtime compares
  * them and the failure is silent and total. */
@@ -118,8 +118,8 @@ export interface DirectTransportStatus {
    * no peer's bytes ever got here; nonzero with no frames relayed means they
    * arrived and were refused. */
   rawIn: number;
-  /** Whole messages the bridges relayed in each direction, so "[quote removed]"
-and "the machine never got it" stop looking alike. */
+  /** Whole messages the bridges relayed in each direction, so "the peer said
+   * nothing" and "the machine never got it" stop looking alike. */
   framesToServer: number;
   framesToClient: number;
   /** The loopback socket's state, as an open bridge last saw it. */
@@ -657,4 +657,31 @@ export async function offerDirectTransport(
       }
     },
   };
+}
+
+/** One client's lane, as the discovery watch reports it. */
+export interface ObservedLane {
+  lane: string;
+  seen: { report: { at: number } } | { problem: string };
+}
+
+/**
+ * Open a lane for every client that has reported, and keep their count honest.
+ *
+ * A client that has reported gets a lane of its own, because one offer is
+ * answerable by one peer — this is what lets a second app on the same account
+ * connect at all instead of its answer being refused as the first client's
+ * redelivered one.
+ *
+ * The report's OWN timestamp goes with it, because the entry under
+ * `clients.<id>` outlives the client: a report from a client that left stays in
+ * the document and is redelivered on every update, and renewing a lane on that
+ * redelivery gave departed clients a permanent hold on the cap (I-069). A
+ * report is a heartbeat only while it is advancing.
+ */
+export function openReportedLanes(
+  reports: ObservedLane[],
+  ensureLane: (lane: string, reportAt?: number) => Promise<void>,
+): Promise<void[]> {
+  return Promise.all(reports.map(({ lane, seen }) => ensureLane(lane, "report" in seen ? seen.report.at : undefined)));
 }
