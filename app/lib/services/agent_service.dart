@@ -21,6 +21,7 @@ import '../logic/machine_locator.dart';
 import '../firebase_options.dart';
 import '../logic/command_id.dart';
 import 'client_reporter.dart';
+import 'keepalive.dart';
 import 'link_bridge.dart';
 import 'remote_fs.dart';
 import 'server_http.dart';
@@ -78,7 +79,7 @@ class AgentService extends ChangeNotifier implements MachineLocatorSink {
   String get connectionReason {
     final reason = _error?.trim();
     if (reason != null && reason.isNotEmpty) {
-      // Name the host: "[quote removed]" without one cannot be
+      // Name the host: "Failed to connect WebSocket" without one cannot be
       // told apart from a stale address or a blocked network, and the address
       // is the first thing anyone needs to check.
       final host = _dialTarget?.host;
@@ -100,7 +101,7 @@ class AgentService extends ChangeNotifier implements MachineLocatorSink {
 
   /// When the machine's own presence was last seen fresh, and whether it said
   /// it was up. A machine that is publishing is NOT the same thing as a machine
-  /// that is down, and "Supervisor offline"[quote removed]"the
+  /// that is down, and "Supervisor offline" cannot be told apart from "the
   /// machine is fine, its published endpoint is not reachable yet" - measured:
   /// the machine was online and publishing every 20s while the app showed
   /// offline against a tunnel URL that had just been minted.
@@ -460,6 +461,9 @@ class AgentService extends ChangeNotifier implements MachineLocatorSink {
     _ws = socket;
     try {
       await _connectChannel(socket);
+      if (identical(_ws, socket)) {
+        _keepAlive.start(socket, stillCurrent: () => identical(_ws, socket));
+      }
     } catch (e) {
       // A dial can THROW instead of reporting through onError - a handshake
       // that never completes is now one of those. Uncaught, it left the app
@@ -507,6 +511,7 @@ class AgentService extends ChangeNotifier implements MachineLocatorSink {
   /// claiming it - otherwise the app shows "connected directly" over a tunnel
   /// and routes sends at a channel that is gone.
   void _noteChannelGone(ControlChannel socket) {
+    if (identical(_ws, socket)) _keepAlive.stop();
     if (socket.endpoint == null) {
       _direct.channelLost();
     }
@@ -514,6 +519,10 @@ class AgentService extends ChangeNotifier implements MachineLocatorSink {
 
   /// Set when the socket was lost with sends possibly unconfirmed.
   bool _resyncNeeded = false;
+
+  /// Keeps the live socket visibly alive; see keepalive.dart for why an idle
+  /// link has to be noisy.
+  final KeepAlive _keepAlive = KeepAlive();
 
   /// Forget an unconfirmed send because the user said so.
   ///
