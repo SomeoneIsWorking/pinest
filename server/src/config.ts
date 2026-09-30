@@ -16,6 +16,12 @@ function realUserConfigPath(): string {
 
 const CONFIG_PATH = process.env.RC_CONFIG_PATH || realUserConfigPath();
 
+/** The host's private state directory: the config's own, so a test that
+ * redirects the config also redirects everything stored beside it. */
+export function stateDirectory(): string {
+  return dirname(CONFIG_PATH);
+}
+
 export interface Config {
   tunnelProvider: string; // "cloudflared" | "ngrok" | "tailscale" | "off"
   /** Auto-compact sessions at this many context tokens (0/undefined = off). */
@@ -32,7 +38,7 @@ export interface Config {
    *
    * "none" means this host is reachable at a URL it owns and is told that URL
    * once, at pairing time, so it needs to publish nothing. It then uses no Google
-   * service except Identity Toolkit, which answers "[quote removed]" and is
+   * service except Identity Toolkit, which answers "who is this client" and is
    * not a document store. Nothing it does consumes a Firestore quota, so a
    * project whose daily allowance is exhausted cannot stop it from being
    * controlled.
