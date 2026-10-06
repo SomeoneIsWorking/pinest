@@ -20,7 +20,7 @@ import debug from "./log.ts";
  * Firebase = auth + URL discovery ONLY.
  * All data flows through WebSocket. No Firestore for chat/streaming/history.
  *
- *   users/{uid} = { url: "[quote removed]", online, ts }
+ *   users/{uid} = { url: "https://xxx.loca.lt", online, ts }
  *
  * The app reads that one tiny doc, connects via WSS, and everything else
  * is real-time WebSocket messages.
@@ -152,7 +152,7 @@ const _pending = new HostPendingQueue();
  * check) BEFORE flipping _isAgentRunActive, and session.isStreaming reads that
  * same flag. Two messages submitted in quick succession can therefore both
  * observe isStreaming === false; the second then takes the full prompt path,
- * agent.prompt() throws "[quote removed]", and the runtime
+ * agent.prompt() throws "Agent is already processing", and the runtime
  * wrapper swallows the rejection — the message silently voids. Serializing
  * submissions and waiting for evidence that the previous submission's run
  * actually started (message_start observed) makes later submissions reliably
@@ -785,7 +785,7 @@ async function dispatchCommand(command: ClientCommand): Promise<void> {
       isLiveSpawned: (id) => !!_supervisor?.sessions.has(id),
       isRegistered: (id) => !!_registry?.get(id),
       isRegisteredHost: (id) => !!_registry?.get(id)?.isHost,
-      isSessionIdInUse: (id) => _publisher.has(id) || !!_supervisor?.sessions.has(id) || !!_registry?.get(id),
+      isSessionIdInUse: (id) => _publisher.has(id) || !!_supervisor?.sessions.has(id) || !!_registry?.holds(id),
       newSessionId: randomUUID,
       host: handleInteractiveCommand,
       spawned: async (cmd) => {
