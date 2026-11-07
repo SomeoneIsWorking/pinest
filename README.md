@@ -108,7 +108,7 @@ open so RPC mode never sees end-of-file:
 ```sh
 systemd-run --user --unit=pinest-host --property=Restart=on-failure \
   --working-directory="$HOME" -E PATH="$PATH" /bin/sh -c \
-  'f="$XDG_RUNTIME_DIR/pinest-host.stdin"; rm -f "$f"; mkfifo -m 600 "$f"[quote removed]"$f"'
+  'f="$XDG_RUNTIME_DIR/pinest-host.stdin"; rm -f "$f"; mkfifo -m 600 "$f"; exec pi --mode rpc 0<>"$f"'
 ```
 
 ## Development
@@ -137,3 +137,5 @@ says which install command to run when there is none.
 The web client deploys locally with `app/deploy.sh`; pushes affecting `app/`
 build, sign, attest, and publish an immutable per-commit Android release through
 CI.
+
+Built with AI assistance (Claude and other LLMs).
