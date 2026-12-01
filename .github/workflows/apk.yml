@@ -3,15 +3,6 @@
 name: Android APK
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'app/**'
-      - '.github/workflows/apk.yml'
-  pull_request:
-    paths:
-      - 'app/**'
-      - '.github/workflows/apk.yml'
   workflow_dispatch:
 
 permissions: {}
