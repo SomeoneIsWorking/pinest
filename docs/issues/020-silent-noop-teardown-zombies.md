@@ -7,7 +7,7 @@
 After a hot reload, an agent kept working invisibly (no green indicator — the
 old instance's WS server was already gone). The re-imported instance resumed
 the same pi session file, so two agents wrote one transcript in parallel. The
-user saw "[quote removed]" / apparently
+user found work under investigation already done / apparently
 reverted conversation history, and sessions showing idle while Claude reported
 it was still editing files. Distinct from I-019's status-reporting gap: here
 the WORK really was duplicated.

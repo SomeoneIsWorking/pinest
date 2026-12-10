@@ -7,8 +7,8 @@
  *     about to send;
  *   * the prompt is still on screen when the transcript is longer than the
  *     overlay - the measured bug was that the overlay sliced the bottom off and
- *     took the prompt with it, which is what "[quote removed]" looked
- *     like from the outside;
+ *     took the prompt with it, which is why sending a command looked impossible
+ *     from the outside;
  *   * PgUp/PgDn/End move the window, and the scrollbar says there is more;
  *   * a command reaches the session (and a refusal is shown rather than
  *     swallowed - the previous version called prompt() with an empty catch and

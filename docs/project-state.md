@@ -379,7 +379,7 @@ assumed, and a test named for that trap pins it. The app had the same class of
 bug: its report omits `direct.failure` once a punch succeeds, and `merge: true`
 meant a recovered client went on reporting the failure - which is the very
 contradiction this investigation opened with (`connected: true, ice: connected`
-beside a stale "[quote removed]"). Both client writes now name their own
+beside a stale "channels never opened"). Both client writes now name their own
 lane path in `mergeFields`.
 
 The rules bound is now 16, deliberately above `MAX_LANES`, and the Dart rules
@@ -392,7 +392,7 @@ both ends. Two clients punching at the same time, each on its own lane and each
 carrying its own traffic, is `server/test/p2p-multi-client.test.ts`; with one
 shared offer - the pre-lane design - the second client never receives an offer
 at all. The app now names its OWN refused write on the empty-state screen
-("[quote removed]"), because the machine cannot know: a report that was
+("This app cannot be seen"), because the machine cannot know: a report that was
 never written is a client it never heard from.
 app's write time is a different device's clock, and comparing the two refuses a
 perfectly good answer whenever the devices disagree by more than the age of the
@@ -406,7 +406,7 @@ the accepted write and the refusal).
 A failed punch is now visible from both sides: the app reports its own failure
 whenever a direct attempt fails (not only when offline), and Settings names what
 the MACHINE is doing - not offering, offering with nobody connected, or a peer
-connected - so "nobody answered" and "[quote removed]" no longer
+connected - so "nobody answered" and "the machine stopped offering" no longer
 look alike (`app/lib/models/direct_status.dart`).
 
 The app's OWN half of that picture now travels back. The machine can see which
@@ -426,7 +426,7 @@ with OS mDNS resolvers (I-064). Dropped peer connections are tracked via
 channel states and triggering immediate offer refreshes so peers are never
 locked out by dead exchanges. The bridge counts what it relays - bridges built,
 DataChannel messages seen, whole frames in each direction, and the loopback
-socket's state - because "[quote removed]" and "[quote removed]"
+socket's state - because "the peer sent nothing" and "the machine never got it"
 were otherwise identical from the outside (`server/src/p2p-bridge.ts`).
 
 That document is METERED, and the transport stops treating it as free. Measured
@@ -464,7 +464,7 @@ A watch that dies rebuilds itself. Firestore tears down an errored snapshot
 listener and never delivers again, and the first version only kept the reason:
 through the 2026-09-15 quota outage the machine went half-alive - publishing
 fresh offers on its own timer while reading nobody's answer, so the app sat at
-"[quote removed]" even after the quota returned, until a process restart
+"online, not reachable" even after the quota returned, until a process restart
 rebuilt the watch. `npm run verify:direct` measured the deafness as four
 exchanges ending `no channels (saw none)` against seconds-old offers, and passed
 end-to-end (`ice=connected`, framed protocol both ways) the moment a fresh
@@ -491,7 +491,7 @@ exist yet and that no unit test can stand in for.
 reload requested from inside a turn was accepted and then did nothing — and only warned in the
 TUI. A request made mid-turn is now deferred and fired when the turn settles, a refusal is
 reported instead of assumed, and the loaded build is recorded with its outcome and reason so
-"[quote removed]" is answerable from outside. Verified: `tools/reload_host.py` requests a reload
+"is my fix live" is answerable from outside. Verified: `tools/reload_host.py` requests a reload
 over the same authenticated channel the app uses and fails loudly if no load followed.
 
 The client displays model/context usage and exposes configured automatic compaction plus visible
@@ -686,7 +686,7 @@ TUI-only warning while the session is streaming — and `session.prompt()`
 dispatches an extension command BEFORE that check, so a queued
 `/pinest-reload` ran mid-response and reloaded nothing. The request was cleared
 before the send, so it was not refused but lost: the tool answered
-"[quote removed]", the runtime
+"[pinest] reloading extensions, skills, prompts, settings…", the runtime
 record's `at` never moved and `factoryEntries` stayed put. One reader now asks
 pi instead of assuming — `idleFromContext()` uses pi's own
 `ExtensionContext.isIdle()`, the same condition `/reload` checks, ahead of any
@@ -732,7 +732,7 @@ streaming), which means its turn has ended mid-task by the time the runtime goes
 away; and a reload that reaches teardown with a turn still streaming cut that run
 off in exactly the way a `running` subsession row is cut off. Both now record a
 plain-data continuation intent on
-`globalThis[Symbol.for("[quote removed]")]` — the same device that
+`globalThis[Symbol.for("pinest.host.reload_resume")]` — the same device that
 parks live subsessions — and the re-imported instance starts ONE turn for it via
 `pi.sendMessage({ customType: "pinest", … }, { triggerTurn: true })` once
 bootstrap is wired. A reload at a genuine rest records nothing (no work was cut
@@ -774,8 +774,8 @@ called `(session as any).shutdown?.()` — the SDK AgentSession has NO
 `shutdown()` (it has `abort()` + `dispose()`), so every teardown path
 (hot-reload `shutdownAll`, `despawn`, `session_new`) was a silent no-op.
 Zombie runs kept editing files invisibly after reload while the new instance
-resumed the same pi session file in parallel — users saw "work already
-finished"/reverted history and green-idle sessions that were working.
+resumed the same pi session file in parallel — users saw work already
+done/reverted history and green-idle sessions that were working.
 `Supervisor.stopSession()` now aborts + disposes; `shutdownAll` is awaited.
 Evidence gate: `test/supervisor.test.ts` asserts abort+dispose are invoked.
 Also found in the same pass: app `/clear` and `/compact` for the HOST session
@@ -795,7 +795,7 @@ token + refresh token cached, renewals via securetoken, client-token
 verification via Identity Toolkit REST, presence via Firestore REST) and
 ADMIN (optional service account key, self-hosters, bypasses rules). Browser
 login is gated to interactive TUI mode; headless runs resolve from cache or
-fail with instructions — pinned by `test/auth.test.ts` ("[quote removed]"
+fail with instructions — pinned by `test/auth.test.ts` ("opens NO browser"
 assertions) plus `RC_NO_BROWSER=1` guard in `openBrowser`. After a user
 report of tests opening the browser, the path was traced to the extension-
 load test invoking `/pinest-auth` un-isolated; fixed (temp-dir auth env,
@@ -1023,7 +1023,7 @@ authenticated agent state (`app/test/readme_screenshots_test.dart`).
 Consecutive user messages no longer void: the extension serializes message
 submissions and waits for the run to start before releasing the next one
 (I-016; pi's session looks idle during prompt initialization, so rapid sends
-raced "[quote removed]" and the runtime swallowed the error).
+raced "Agent is already processing" and the runtime swallowed the error).
 
 Gaps: run against the live host from an actual phone; hosted (RestImpl)
 backend not yet exercised by a real browser sign-in; stream deltas

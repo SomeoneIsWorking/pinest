@@ -206,8 +206,8 @@ export class Supervisor {
   agentDir: string | undefined;
   sessions = new Map<string, LiveSession>();
 
-  /** Model lookup/switching — one owner for "[quote removed]"
-(see session-models.ts). Built in the constructor:
+  /** Model lookup/switching — one owner for "what models exist and which one
+   * each session is on" (see session-models.ts). Built in the constructor:
    * a field initializer would run before `agentDir` is assigned. */
   private readonly modelService: SessionModelService;
   /** What the clients are shown about a session right now: usage, model,
@@ -1042,8 +1042,8 @@ export class Supervisor {
    * so an in-flight run keeps going (same transcript, same agent) and the
    * next instance adopts them. The old park-and-resume mechanism aborted
    * nothing (silent-no-op shutdown()) and then resumed the same pi session
-   * file in a SECOND agent — zombie/parallel edits and "already finished"
-   * transcript confusion.
+   * file in a SECOND agent — zombie/parallel edits and transcripts
+   * showing work as already done.
    */
   stashForReload(): void {
     const sessions = new Map<string, LiveSession>();

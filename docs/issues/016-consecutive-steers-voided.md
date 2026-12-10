@@ -30,8 +30,8 @@ time. The voiding is a submission race in `AgentSession.prompt()`:
    so a failed start can't wedge it). Later messages then reliably take the
    steer path. Tests: `server/test/submitter.test.ts`-style coverage via
    ordering + wait-cap tests.
-2. **Server-authoritative pending queue** (user direction: "[quote removed]"
-): the extension tracks submitted-but-
+2. **Server-authoritative pending queue** (user direction: the app should behave
+   only as a terminal): the extension tracks submitted-but-
    undelivered texts (`pushPending`/`popPending` in `logic.ts`, first-
    occurrence pop on `message_start`, cleared on `session_new`), reports them
    in the session snapshot as `pendingMessages`, and the client renders

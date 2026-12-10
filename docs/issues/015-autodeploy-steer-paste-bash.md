@@ -6,7 +6,7 @@ User reported ⌘+Enter, spawn prefill from the active tab, and `~` collapsing
 "not achieved" on `pinest-app.web.app`. Verified 2026-08-28: all three were in
 the tree (commits 3bfd25e, 280ffb4) but the live bundle predated them
 (`last-modified: 12:47 UTC`; `main.dart.js` contained `Ctrl+Enter` and zero
-`⌘+Enter`). Root cause: `app/README.md` claimed "[quote removed]",
+`⌘+Enter`). Root cause: `app/README.md` claimed "push to main auto-deploys",
 but no deploy machinery existed — the 12:47 release was manual and later
 pushes never deployed anything. Fix: `app/deploy.sh` — analyze + test +
 release build + `firebase deploy --only hosting -P pinest-app`, run from the
@@ -135,7 +135,7 @@ voided" report.
 
 ## Follow-up 7: lost steers = dead WebSocket, silently (this batch)
 
-User report: steers "[quote removed]". Root cause in the CLIENT WS
+User report: steers never reached the agent. Root cause in the CLIENT WS
 layer, three compounding defects:
 1. `_open = true` was set before the async handshake; `channel.ready` was
    never awaited — sends into a not-yet-open/failed socket were dropped.
